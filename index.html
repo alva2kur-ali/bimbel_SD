@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUEST LULUS SD6 — Bank Soal & Gaming Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Fredoka', sans-serif; background-color: #f0f9ff; }
+    .font-gaming { font-family: 'Orbitron', sans-serif; }
+    .btn-3d { transition: all 0.1s; box-shadow: 0 5px 0 #1d4ed8; }
+    .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #1d4ed8; }
+    .neon-border { box-shadow: 0 0 15px rgba(34, 211, 238, 0.25), inset 0 0 10px rgba(34, 211, 238, 0.1); }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 transition-colors duration-300" id="main-body">
+
+  <!-- CONTAINER UTAMA -->
+  <div id="app-card" class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden transition-all duration-300">
+    
+    <!-- TOP BAR: AUDIO & ADMIN MODE -->
+    <div class="bg-slate-900 text-white px-5 py-3 flex justify-between items-center text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-gaming tracking-wider text-cyan-400">SD6-ARENA</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleSound()" id="btn-sound" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-semibold flex items-center gap-1">
+          🔊 <span id="sound-label">SFX ON</span>
+        </button>
+        <button onclick="openAdminModal()" id="btn-admin-mode" class="px-3 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/50 font-gaming text-xs">
+          ⚡ ADMIN HUB
+        </button>
+      </div>
+    </div>
+
+    <!-- HEADER SISWA -->
+    <div id="student-header" class="bg-gradient-to-r from-sky-500 to-blue-600 p-6 text-white text-center">
+      <h1 class="text-2xl md:text-3xl font-bold tracking-wide">🚀 SIAP LULUS SD KELAS 6</h1>
+      <p class="text-sky-100 text-sm mt-1">Taklukkan Misi Soal, Kumpulkan Skor & Cek Pembahasan!</p>
+    </div>
+
+    <!-- SCREEN 1: LOGIN SISWA -->
+    <div id="screen-login" class="p-6 md:p-8 space-y-5">
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Nama Lengkap Jagoan</label>
+        <input type="text" id="input-nama" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-xl border-2 border-sky-200 focus:border-sky-500 outline-none text-lg">
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Kelas</label>
+          <select id="input-kelas" onchange="sfxClick()" class="w-full px-4 py-3 rounded-xl border-2 border-sky-200 focus:border-sky-500 outline-none text-lg bg-white">
+            <option value="6A">Kelas 6A</option>
+            <option value="6B">Kelas 6B</option>
+            <option value="6C">Kelas 6C</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-gray-700 font-semibold mb-1">Mata Pelajaran</label>
+          <select id="input-mapel" onchange="sfxClick()" class="w-full px-4 py-3 rounded-xl border-2 border-sky-200 focus:border-sky-500 outline-none text-lg bg-white">
+            <option value="Matematika">Matematika</option>
+            <option value="IPA">IPA</option>
+            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+            <option value="PKn">PKn</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="mulaiUjian()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xl py-4 rounded-2xl btn-3d mt-4">
+        MULAI MISI UJIAN 🎯
+      </button>
+    </div>
+
+    <!-- SCREEN 2: LOADING -->
+    <div id="screen-loading" class="hidden p-12 text-center space-y-4">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mx-auto"></div>
+      <p id="loading-text" class="text-xl font-semibold text-gray-600">Menyiapkan soal terbaik untukmu...</p>
+    </div>
+
+    <!-- SCREEN 3: AREA UJIAN -->
+    <div id="screen-quiz" class="hidden p-6 md:p-8">
+      <div class="flex justify-between items-center bg-sky-50 p-3 rounded-2xl border border-sky-200 mb-6">
+        <span id="badge-nomor" class="bg-sky-500 text-white px-4 py-1 rounded-xl font-bold">Soal 1 / 10</span>
+        <span id="timer-display" class="text-rose-500 font-bold text-lg font-gaming">⏱️ 30:00</span>
+      </div>
+
+      <div id="box-gambar" class="mb-4 hidden">
+        <img id="img-soal" src="" class="max-h-56 mx-auto rounded-xl border">
+      </div>
+      <p id="teks-pertanyaan" class="text-lg md:text-xl font-semibold text-gray-800 mb-6 leading-relaxed"></p>
+
+      <div id="opsi-container" class="space-y-3"></div>
+
+      <div class="flex justify-between mt-8 pt-4 border-t">
+        <button id="btn-prev" onclick="prevSoal()" class="px-5 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold rounded-xl">⬅️ Sebelumnya</button>
+        <button id="btn-next" onclick="nextSoal()" class="px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl">Selanjutnya ➡️</button>
+        <button id="btn-selesai" onclick="konfirmasiSelesai()" class="hidden px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl">Selesai & Kirim ✅</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: HASIL & PEMBAHASAN -->
+    <div id="screen-result" class="hidden p-6 md:p-8 space-y-6">
+      <div class="text-center bg-gradient-to-b from-amber-50 to-orange-100 p-6 rounded-3xl border-2 border-amber-300">
+        <p class="text-gray-600 font-semibold">GG WP, <span id="res-nama" class="text-blue-600 font-bold"></span>!</p>
+        <h2 class="text-5xl font-bold text-amber-500 my-2 font-gaming" id="res-skor">100</h2>
+        <p id="res-rank" class="inline-block px-3 py-1 bg-amber-500 text-white text-xs font-gaming rounded-full mb-2">RANK S</p>
+        <p id="res-detail" class="text-gray-700 font-medium"></p>
+      </div>
+
+      <h3 class="text-xl font-bold text-gray-800 border-b pb-2">📖 Pembahasan & Evaluasi</h3>
+      <div id="list-pembahasan" class="space-y-4 max-h-96 overflow-y-auto pr-2"></div>
+
+      <button onclick="sfxClick(); location.reload()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl">Main Lagi / Ganti Mapel 🔄</button>
+    </div>
+
+    <!-- SCREEN 5: HALAMAN ADMIN GAYA GAMING -->
+    <div id="screen-admin" class="hidden bg-slate-950 text-slate-100 p-6 md:p-8 space-y-6">
+      <div class="flex flex-wrap justify-between items-center gap-3 border-b border-cyan-500/30 pb-4">
+        <div>
+          <span class="text-xs font-gaming text-cyan-400 tracking-widest uppercase">COMMAND CENTER</span>
+          <h2 class="text-2xl font-gaming font-extrabold text-white mt-0.5">GAME MASTER CONSOLE</h2>
+        </div>
+        <button onclick="exitAdmin()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 text-sm font-semibold">
+          ✖ Keluar Admin
+        </button>
+      </div>
+
+      <!-- HUD STATS -->
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="bg-slate-900 p-3 rounded-2xl border border-cyan-500/30 neon-border">
+          <p class="text-[11px] text-slate-400 uppercase font-gaming">Total Bank Soal</p>
+          <p id="stat-total-soal" class="text-2xl font-gaming font-bold text-cyan-400 mt-1">-</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-2xl border border-purple-500/30">
+          <p class="text-[11px] text-slate-400 uppercase font-gaming">Mode Audio</p>
+          <p class="text-lg font-gaming font-bold text-purple-400 mt-1">WEB-SYNTH</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-2xl border border-emerald-500/30">
+          <p class="text-[11px] text-slate-400 uppercase font-gaming">Database</p>
+          <p class="text-lg font-gaming font-bold text-emerald-400 mt-1">ONLINE</p>
+        </div>
+      </div>
+
+      <!-- FORM INPUT SOAL BARU -->
+      <form id="form-tambah-soal" onsubmit="submitSoalBaru(event)" class="bg-slate-900/90 p-5 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-gaming text-sm text-cyan-300 tracking-wider">+ DEPLOY SOAL BARU KE DATABASE</h3>
+          <span class="text-xs text-slate-400">Auto-ID</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Mata Pelajaran</label>
+            <select id="adm-mapel" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white">
+              <option value="Matematika">Matematika</option>
+              <option value="IPA">IPA</option>
+              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+              <option value="PKn">PKn</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Kunci Jawaban</label>
+            <select id="adm-kunci" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-cyan-300 font-bold">
+              <option value="A">Opsi A</option>
+              <option value="B">Opsi B</option>
+              <option value="C">Opsi C</option>
+              <option value="D">Opsi D</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Teks Pertanyaan</label>
+          <textarea id="adm-pertanyaan" rows="2" required placeholder="Ketik soal kelas 6 di sini..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">URL Gambar (Opsional)</label>
+          <input type="url" id="adm-gambar" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="adm-opsi-a" required placeholder="Isi Opsi A" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+          <input type="text" id="adm-opsi-b" required placeholder="Isi Opsi B" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+          <input type="text" id="adm-opsi-c" required placeholder="Isi Opsi C" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+          <input type="text" id="adm-opsi-d" required placeholder="Isi Opsi D" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+        </div>
+
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Pembahasan Singkat</label>
+          <input type="text" id="adm-pembahasan" placeholder="Penjelasan langkah penyelesaian soal..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 outline-none text-white text-sm">
+        </div>
+
+        <button type="submit" id="btn-simpan-soal" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-gaming font-extrabold tracking-wider shadow-lg shadow-cyan-500/20 transition">
+          ⚡ SIMPAN KE BANK SOAL
+        </button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- MODAL PIN ADMIN -->
+  <div id="modal-pin" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 text-white border border-cyan-500/40 rounded-2xl p-6 w-full max-w-xs space-y-4 neon-border">
+      <h3 class="font-gaming text-cyan-400 text-center text-lg">ADMIN ACCESS</h3>
+      <p class="text-xs text-slate-400 text-center">Masukkan PIN Game Master untuk membuka konsol soal.</p>
+      <input type="password" id="input-pin" placeholder="PIN (default: 1234)" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-center font-gaming tracking-widest focus:border-cyan-400 outline-none">
+      <div class="flex gap-2">
+        <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Batal</button>
+        <button onclick="verifyAdminPin()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-gaming font-bold">MASUK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyLh5sUhPhONPkHfgvAOG4brYM2UJcEoaFJlz-D_9Xxo7ITfwo9UCR-dGfGWe5ctc204w/exec";
+    const ADMIN_PIN = "1234";
+
+    // ==========================================
+    // 1. MESIN EFEK SUARA (WEB AUDIO API)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(620, 0.07, "triangle", 0, 0.1); }
+    function sfxSelect() { playTone(780, 0.09, "sine", 0, 0.12); playTone(1040, 0.08, "sine", 0.05, 0.1); }
+    function sfxStart() {
+      playTone(440, 0.1, "square", 0, 0.08);
+      playTone(554.37, 0.1, "square", 0.09, 0.08);
+      playTone(659.25, 0.18, "square", 0.18, 0.1);
+    }
+    function sfxVictory() {
+      playTone(523.25, 0.12, "triangle", 0, 0.14);
+      playTone(659.25, 0.12, "triangle", 0.12, 0.14);
+      playTone(783.99, 0.12, "triangle", 0.24, 0.14);
+      playTone(1046.5, 0.35, "triangle", 0.36, 0.16);
+    }
+    function sfxAlert() { playTone(220, 0.18, "sawtooth", 0, 0.09); }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-label").innerText = soundEnabled ? "SFX ON" : "SFX OFF";
+      document.getElementById("btn-sound").innerHTML = `${soundEnabled ? "🔊" : "🔇"} <span id="sound-label">${soundEnabled ? "SFX ON" : "SFX OFF"}</span>`;
+      if (soundEnabled) sfxSelect();
+    }
+
+    // ==========================================
+    // 2. LOGIKA UJIAN SISWA
+    // ==========================================
+    let soalData = [];
+    let jawabanUser = {};
+    let currentIndex = 0;
+    let timerInterval;
+    let sisaWaktu = 30 * 60;
+
+    function showScreen(id) {
+      ["screen-login", "screen-loading", "screen-quiz", "screen-result", "screen-admin"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    async function mulaiUjian() {
+      const nama = document.getElementById("input-nama").value.trim();
+      const mapel = document.getElementById("input-mapel").value;
+      if (!nama) {
+        sfxAlert();
+        return alert("Isi nama lengkapmu dulu ya!");
+      }
+
+      sfxStart();
+      document.getElementById("loading-text").innerText = "Menyiapkan soal terbaik untukmu...";
+      showScreen("screen-loading");
+
+      try {
+        const res = await fetch(`${API_URL}?mapel=${encodeURIComponent(mapel)}`);
+        let data = await res.json();
+        if (!data || data.length === 0) {
+          sfxAlert();
+          alert("Soal untuk mata pelajaran ini belum tersedia di database.");
+          return showScreen("screen-login");
+        }
+        soalData = data.sort(() => Math.random() - 0.5);
+        currentIndex = 0;
+        jawabanUser = {};
+        sisaWaktu = 30 * 60;
+
+        showScreen("screen-quiz");
+        renderSoal();
+        startTimer();
+      } catch (err) {
+        sfxAlert();
+        alert("Gagal terhubung ke server soal. Periksa URL Apps Script.");
+        showScreen("screen-login");
+      }
+    }
+
+    function renderSoal() {
+      const soal = soalData[currentIndex];
+      document.getElementById("badge-nomor").innerText = `Soal ${currentIndex + 1} / ${soalData.length}`;
+      document.getElementById("teks-pertanyaan").innerText = soal.pertanyaan;
+
+      const boxImg = document.getElementById("box-gambar");
+      if (soal.gambar) {
+        document.getElementById("img-soal").src = soal.gambar;
+        boxImg.classList.remove("hidden");
+      } else {
+        boxImg.classList.add("hidden");
+      }
+
+      const container = document.getElementById("opsi-container");
+      container.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(huruf => {
+        const isSelected = jawabanUser[soal.id] === huruf;
+        const btn = document.createElement("button");
+        btn.className = `w-full text-left p-4 rounded-2xl border-2 font-semibold text-lg transition flex items-center gap-3 ${
+          isSelected ? "bg-sky-500 text-white border-sky-600 shadow-md" : "bg-white hover:bg-sky-50 text-gray-700 border-gray-200"
+        }`;
+        btn.innerHTML = `<span class="w-8 h-8 rounded-full flex items-center justify-center font-bold ${isSelected ? "bg-white text-sky-600" : "bg-sky-100 text-sky-700"}">${huruf}</span> <span>${soal.opsi[huruf]}</span>`;
+        btn.onclick = () => {
+          sfxSelect();
+          jawabanUser[soal.id] = huruf;
+          renderSoal();
+        };
+        container.appendChild(btn);
+      });
+
+      document.getElementById("btn-prev").style.visibility = currentIndex === 0 ? "hidden" : "visible";
+      if (currentIndex === soalData.length - 1) {
+        document.getElementById("btn-next").classList.add("hidden");
+        document.getElementById("btn-selesai").classList.remove("hidden");
+      } else {
+        document.getElementById("btn-next").classList.remove("hidden");
+        document.getElementById("btn-selesai").classList.add("hidden");
+      }
+    }
+
+    function prevSoal() { sfxClick(); if (currentIndex > 0) { currentIndex--; renderSoal(); } }
+    function nextSoal() { sfxClick(); if (currentIndex < soalData.length - 1) { currentIndex++; renderSoal(); } }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        sisaWaktu--;
+        const m = Math.floor(sisaWaktu / 60).toString().padStart(2, "0");
+        const s = (sisaWaktu % 60).toString().padStart(2, "0");
+        document.getElementById("timer-display").innerText = `⏱️ ${m}:${s}`;
+        if (sisaWaktu <= 0) {
+          clearInterval(timerInterval);
+          hitungDanKirim();
+        }
+      }, 1000);
+    }
+
+    function konfirmasiSelesai() {
+      sfxClick();
+      const terjawab = Object.keys(jawabanUser).length;
+      if (confirm(`Kamu sudah menjawab ${terjawab} dari ${soalData.length} soal. Yakin ingin mengumpulkan?`)) {
+        clearInterval(timerInterval);
+        hitungDanKirim();
+      }
+    }
+
+    async function hitungDanKirim() {
+      document.getElementById("loading-text").innerText = "Menghitung skor & menyimpan hasil...";
+      showScreen("screen-loading");
+      let benar = 0;
+      let htmlPembahasan = "";
+
+      soalData.forEach((s, idx) => {
+        const jwb = jawabanUser[s.id] || "-";
+        const isCorrect = jwb === s.kunci;
+        if (isCorrect) benar++;
+
+        htmlPembahasan += `
+          <div class="p-4 rounded-2xl border-2 ${isCorrect ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50"}">
+            <p class="font-bold text-gray-800">${idx + 1}. ${s.pertanyaan}</p>
+            <p class="text-sm mt-1">Jawabanmu: <b>${jwb}</b> | Kunci: <b class="text-emerald-700">${s.kunci}</b> ${isCorrect ? "✅" : "❌"}</p>
+            <p class="text-sm text-gray-600 mt-2 bg-white p-2 rounded-lg border">💡 <b>Pembahasan:</b> ${s.pembahasan || "Tidak ada pembahasan."}</p>
+          </div>
+        `;
+      });
+
+      const skor = Math.round((benar / soalData.length) * 100);
+      const rank = skor >= 90 ? "RANK S — PRO LEGEND" : skor >= 75 ? "RANK A — SUPERSTAR" : skor >= 60 ? "RANK B — RISING HERO" : "RANK C — KEEP GRINDING";
+      const nama = document.getElementById("input-nama").value;
+      const kelas = document.getElementById("input-kelas").value;
+      const mapel = document.getElementById("input-mapel").value;
+      const detail = `Benar ${benar} dari ${soalData.length} soal`;
+
+      fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({ nama, kelas, mapel, skor, detail })
+      });
+
+      document.getElementById("res-nama").innerText = nama;
+      document.getElementById("res-skor").innerText = skor;
+      document.getElementById("res-rank").innerText = rank;
+      document.getElementById("res-detail").innerText = detail;
+      document.getElementById("list-pembahasan").innerHTML = htmlPembahasan;
+
+      sfxVictory();
+      showScreen("screen-result");
+    }
+
+    // ==========================================
+    // 3. HALAMAN ADMIN GAYA GAMING
+    // ==========================================
+    function openAdminModal() {
+      sfxClick();
+      document.getElementById("input-pin").value = "";
+      document.getElementById("modal-pin").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      sfxClick();
+      document.getElementById("modal-pin").classList.add("hidden");
+    }
+
+    async function verifyAdminPin() {
+      const pin = document.getElementById("input-pin").value.trim();
+      if (pin !== ADMIN_PIN) {
+        sfxAlert();
+        return alert("PIN salah! Akses ditolak.");
+      }
+      sfxSelect();
+      document.getElementById("modal-pin").classList.add("hidden");
+      document.getElementById("main-body").classList.replace("bg-[#f0f9ff]", "bg-slate-950");
+      document.getElementById("app-card").className = "w-full max-w-2xl bg-slate-950 rounded-3xl border-2 border-cyan-500/40 overflow-hidden neon-border transition-all duration-300";
+      document.getElementById("student-header").classList.add("hidden");
+
+      showScreen("screen-admin");
+      refreshAdminStats();
+    }
+
+    async function refreshAdminStats() {
+      try {
+        const res = await fetch(`${API_URL}?mapel=ALL`);
+        const allSoal = await res.json();
+        document.getElementById("stat-total-soal").innerText = allSoal.length;
+      } catch (e) {
+        document.getElementById("stat-total-soal").innerText = "ERR";
+      }
+    }
+
+    async function submitSoalBaru(e) {
+      e.preventDefault();
+      sfxClick();
+      const btn = document.getElementById("btn-simpan-soal");
+      btn.disabled = true;
+      btn.innerText = "MENGIRIM KE SERVER...";
+
+      const payload = {
+        action: "addSoal",
+        mapel: document.getElementById("adm-mapel").value,
+        pertanyaan: document.getElementById("adm-pertanyaan").value.trim(),
+        gambar: document.getElementById("adm-gambar").value.trim(),
+        opsiA: document.getElementById("adm-opsi-a").value.trim(),
+        opsiB: document.getElementById("adm-opsi-b").value.trim(),
+        opsiC: document.getElementById("adm-opsi-c").value.trim(),
+        opsiD: document.getElementById("adm-opsi-d").value.trim(),
+        kunci: document.getElementById("adm-kunci").value,
+        pembahasan: document.getElementById("adm-pembahasan").value.trim()
+      };
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payload)
+        });
+        sfxVictory();
+        alert("Soal berhasil ditambahkan ke database!");
+        document.getElementById("form-tambah-soal").reset();
+        setTimeout(refreshAdminStats, 1200);
+      } catch (err) {
+        sfxAlert();
+        alert("Gagal menyimpan soal.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "⚡ SIMPAN KE BANK SOAL";
+      }
+    }
+
+    function exitAdmin() {
+      sfxClick();
+      document.getElementById("main-body").className = "min-h-screen flex items-center justify-center p-4 bg-[#f0f9ff] transition-colors duration-300";
+      document.getElementById("app-card").className = "w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden transition-all duration-300";
+      document.getElementById("student-header").classList.remove("hidden");
+      showScreen("screen-login");
+    }
+  </script>
+</body>
+</html>
